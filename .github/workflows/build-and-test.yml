@@ -45,6 +45,8 @@ jobs:
     uses: SchmiedmayerLab/.github/.github/workflows/xcodebuild.yml@v0.5
     with:
       scheme: NutriSight
+      # The GitHub-hosted macos-26 runner has no iPhone 18 Pro simulator, the default of the shared workflow.
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro'
   uploadcoveragereport:
     name: Upload Coverage Report
     needs: [buildandtest]
