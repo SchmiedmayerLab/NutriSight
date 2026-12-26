@@ -103,6 +103,7 @@ final class NutriSightUITests: XCTestCase {
 
         let resumeButton = app.buttons["resume-camera"]
         XCTAssertTrue(resumeButton.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.descendants(matching: .any)["live-camera-image"].waitForExistence(timeout: 30))
         try app.performAccessibilityAuditIgnoringContrast()
 
         resumeButton.tap()
@@ -169,7 +170,9 @@ final class NutriSightUITests: XCTestCase {
 
     @MainActor
     private func waitForCamera(in app: XCUIApplication) {
-        XCTAssertTrue(app.buttons["take-photo"].waitForExistence(timeout: 30))
+        // The shutter button can appear before the first image, which then replaces the placeholder. Waiting for the
+        // image keeps an accessibility audit from running during this change.
+        XCTAssertTrue(app.buttons["camera-preview-capture"].waitForExistence(timeout: 30))
     }
 
     @MainActor
