@@ -15,11 +15,15 @@ struct CameraViewfinderImage: View {
     let accessibilityLabel: LocalizedStringResource
 
     var body: some View {
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A filled image can be larger than the space it is offered. As an overlay, it does not affect the layout and
+        // cannot move the camera controls off the screen.
+        Color.clear
+            .overlay {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityLabel(accessibilityLabel)
+            }
             .clipped()
-            .accessibilityLabel(accessibilityLabel)
     }
 }
