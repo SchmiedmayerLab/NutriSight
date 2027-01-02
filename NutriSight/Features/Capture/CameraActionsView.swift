@@ -11,7 +11,6 @@ import SwiftUI
 
 
 struct CameraActionsView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var model: CaptureFeatureModel
     let captureAction: @MainActor () async throws -> Void
     let setupGlassesAction: () -> Void
@@ -19,25 +18,7 @@ struct CameraActionsView: View {
     var body: some View {
         cameraAction
             .id(model.wearables.state)
-            .padding(.bottom, captureBottomPadding)
-            .animation(controlAnimation, value: captureBottomPadding)
             .controlSize(.large)
-    }
-
-    private var captureBottomPadding: CGFloat {
-        guard model.wearables.state == .streaming else {
-            return 0
-        }
-        return switch model.wearables.selectedSource {
-        case .phoneCamera, .simulatedGlasses:
-            88
-        case .metaGlasses, nil:
-            64
-        }
-    }
-
-    private var controlAnimation: Animation {
-        reduceMotion ? .easeInOut(duration: 0.15) : .bouncy(duration: 0.45, extraBounce: 0.08)
     }
 
     @ViewBuilder private var cameraAction: some View {

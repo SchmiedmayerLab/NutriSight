@@ -57,6 +57,7 @@ final class NutriSightUITests: XCTestCase {
         defer { app.terminate() }
 
         waitForCamera(in: app)
+        assertCameraControlsAreOnScreen(in: app)
         try app.performAccessibilityAuditIgnoringContrast()
 
         let nutritionTitle = app.staticTexts["nutrition-title"]
@@ -173,6 +174,22 @@ final class NutriSightUITests: XCTestCase {
         // The shutter button can appear before the first image, which then replaces the placeholder. Waiting for the
         // image keeps an accessibility audit from running during this change.
         XCTAssertTrue(app.buttons["camera-preview-capture"].waitForExistence(timeout: 30))
+    }
+
+    @MainActor
+    private func assertCameraControlsAreOnScreen(in app: XCUIApplication) {
+        let screen = app.windows.firstMatch.frame
+        let shutterButton = app.buttons["take-photo"].frame
+        XCTAssertTrue(screen.contains(shutterButton), "The shutter button \(shutterButton) exceeds the screen \(screen).")
+        XCTAssertLessThan(screen.maxY - shutterButton.maxY, 80, "The shutter button is not at the bottom of the screen.")
+
+        let navigationBar = app.navigationBars.firstMatch.frame
+        for title in ["Simulated Glasses", "Sample Analysis"] {
+            let badge = app.descendants(matching: .any).matching(identifier: "experience-source")[title].firstMatch
+            XCTAssertTrue(badge.exists, "The badge \(title) is missing.")
+            XCTAssertGreaterThanOrEqual(badge.frame.minY, navigationBar.maxY, "The navigation bar covers \(title).")
+            XCTAssertLessThan(badge.frame.maxY, shutterButton.minY)
+        }
     }
 
     @MainActor
